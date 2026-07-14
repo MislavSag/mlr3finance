@@ -26,22 +26,33 @@ PipeOpDropInfCol = R6::R6Class(
       ps = ps(
         cutoff = p_dbl(default = 0.05, lower = 0, upper = 1, tags = c("dropinfcol_tag"))
       )
-      ps$values = list(cutoff = 0.2)
-      super$initialize(id, param_set = ps, param_vals = param_vals)
+      ps$values = list(cutoff = 0.05)
+      super$initialize(
+        id,
+        param_set = ps,
+        param_vals = param_vals,
+        feature_types = c("numeric", "integer")
+      )
     }
   ),
 
   private = list(
     .get_state = function(task) {
       pv = self$param_set$get_values(tags = "dropinfcol_tag")
-      features_names = task$feature_names
+      features_names = task$feature_types[
+        type %in% c("numeric", "integer"), id
+      ]
       data = task$data(cols = features_names)
-      keep = sapply(data, function(column) (sum(is.infinite(column))) / length(column) < pv$cutoff)
-      list(cnames = colnames(data)[keep])
+      drop = vapply(
+        data,
+        function(column) mean(is.infinite(column)) > pv$cutoff,
+        logical(1)
+      )
+      list(drop_cols = colnames(data)[drop])
     },
 
     .transform = function(task) {
-      task$select(self$state$cnames)
+      task$select(setdiff(task$feature_names, self$state$drop_cols))
     }
   )
 )

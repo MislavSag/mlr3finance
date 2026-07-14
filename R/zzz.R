@@ -1,5 +1,6 @@
 #' @import data.table
 #' @import mlr3misc
+#' @import mlr3pipelines
 #' @import checkmate
 #' @import paradox
 #' @import mlr3
@@ -19,7 +20,7 @@ register_po = function(name, constructor) {
   mlr3finance_pipeops[[name]] = constructor
 }
 
-register_mlr3 = function() {
+register_mlr3 = function(...) {
 
   # resampling methods ---------------------------------------------------------
 
@@ -29,7 +30,7 @@ register_mlr3 = function() {
   mlr_resamplings$add("holdout_gap_fix", ResamplingHoldoutGapFix)
 }
 
-register_mlr3pipelines = function() {
+register_mlr3pipelines = function(...) {
   mlr_reflections = utils::getFromNamespace("mlr_reflections", ns = "mlr3")
   mlr_pipeops = utils::getFromNamespace("mlr_pipeops", ns = "mlr3pipelines")
   iwalk(as.list(mlr3finance_pipeops), function(value, name) {
@@ -44,12 +45,7 @@ register_mlr3pipelines = function() {
 }
 
 .onLoad = function(libname, pkgname) { # nolint
-  # print(pkgname)
   register_mlr3()
-  assign("lg", lgr::get_logger("mlr3"), envir = parent.env(environment()))
-  if (Sys.getenv("IN_PKGDOWN") == "true") {
-    lg$set_threshold("warn")
-  }
   register_namespace_callback(pkgname, "mlr3", register_mlr3)
   register_namespace_callback(pkgname, "mlr3pipelines", register_mlr3pipelines)
 }

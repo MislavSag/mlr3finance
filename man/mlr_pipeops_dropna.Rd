@@ -5,7 +5,9 @@
 \alias{PipeOpDropNA}
 \title{Drop rows with missing values}
 \description{
-PipeOpDropNA removes rows with missing values from the task.
+PipeOpDropNA removes rows with missing feature values from both training and
+prediction tasks. Predictions are consequently returned only for complete
+rows and must be joined back by row ID if a full prediction panel is needed.
 }
 \section{Parameters}{
 

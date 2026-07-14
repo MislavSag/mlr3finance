@@ -77,10 +77,12 @@ ResamplingHoldoutGapFix = R6::R6Class(
         # Select groups for training and testing.
         train_groups = unique_groups[1:initial_window]
         test_groups  = unique_groups[(initial_window + gap + 1):(initial_window + gap + horizon)]
-        # Map groups back to row indices in the task.
+        # Map groups back to the task's actual row IDs. Positions are not
+        # necessarily row IDs after a task has been filtered.
         all_groups = task$data(cols = group_col)[[group_col]]
-        train_idx = which(all_groups %in% train_groups)
-        test_idx  = which(all_groups %in% test_groups)
+        task_row_ids = task$row_ids
+        train_idx = task_row_ids[all_groups %in% train_groups]
+        test_idx  = task_row_ids[all_groups %in% test_groups]
       } else {
         # Without groups, use the ordered row indices.
         train_idx = ids[1:initial_window]

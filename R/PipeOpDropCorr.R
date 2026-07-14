@@ -39,7 +39,12 @@ PipeOpDropCorr = R6::R6Class(
         cutoff = p_dbl(lower = 0, upper = 1, default = 0.99)
       )
       ps$values = list(use = "everything", method = "pearson", cutoff = 0.99)
-      super$initialize(id = id, param_set = ps, param_vals = param_vals, feature_types = c("numeric"))
+      super$initialize(
+        id = id,
+        param_set = ps,
+        param_vals = param_vals,
+        feature_types = c("numeric", "integer")
+      )
     }
   ),
 
@@ -62,7 +67,10 @@ PipeOpDropCorr = R6::R6Class(
       # list(cnames = keep_cols)
       ########## THIS IS OLD WAY #############
 
-      fn = task$feature_types[type == self$feature_types, id]
+      fn = task$feature_types[type %in% self$feature_types, id]
+      if (length(fn) < 2L) {
+        return(list(drop_cols = character()))
+      }
       data = task$data(cols = fn)
       pv = self$param_set$values
 
@@ -101,15 +109,11 @@ PipeOpDropCorr = R6::R6Class(
       # Make sure we have unique indices only
       to_remove = unique(to_remove)
 
-      # Prepare the final set of columns to KEEP
-      keep_idx = setdiff(seq_len(ncol(data)), to_remove)
-      keep_cols = colnames(data)[keep_idx]
-
-      list(cnames = keep_cols)
+      list(drop_cols = colnames(data)[to_remove])
     },
 
     .transform = function(task) {
-      task$select(self$state$cnames)
+      task$select(setdiff(task$feature_names, self$state$drop_cols))
     }
   )
 )

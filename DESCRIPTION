@@ -14,6 +14,7 @@ Imports:
     checkmate,
     data.table,
     mlr3misc (>= 0.11.0),
+    mlr3pipelines,
     paradox,
     R6,
     utils
@@ -23,14 +24,15 @@ Suggests:
     knitr,
     lgr,
     mlr3filters (>= 0.7.0.9000),
-    mlr3pipelines,
     mlr3tuning,
-    rmarkdown
+    rmarkdown,
+    testthat (>= 3.0.0)
 Encoding: UTF-8
 LazyData: true
 NeedsCompilation: no
 Roxygen: list(markdown = TRUE, r6 = TRUE)
 RoxygenNote: 7.3.2
+Config/testthat/edition: 3
 Collate: 
     'FinAutoMLBase.R'
     'zzz.R'

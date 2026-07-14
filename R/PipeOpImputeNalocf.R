@@ -1,15 +1,20 @@
-#' @title Impute NA and/or Inf Values via LOCF using setnafill
+#' @title Impute NA and/or Inf Values via LOCF
 #' @name mlr_pipeops_imputelocf
 #'
 #' @description
 #' This PipeOp imputes missing values in numeric features using last observation carried forward (LOCF)
-#' imputation via data.table's `setnafill()`. It can be configured to impute:
+#' imputation via data.table's `nafill()`. It can be configured to impute:
 #' \itemize{
 #'   \item Only `NA` values (leaving infinite values untouched),
 #'   \item Only infinite (`Inf` or `-Inf`) values (imputing only positions that are infinite),
 #'   \item Both `NA` and infinite values.
 #' }
 #' For the `"inf"` option, only positions with infinite values are imputed (original `NA` values remain unchanged).
+#'
+#' This operator follows the current row order and does not group observations.
+#' It is therefore suitable only for a single already ordered time series. Do
+#' not use it on a pooled security panel because values can carry from one
+#' security into another.
 #'
 #' @section Parameters:
 #' The parameters are inherited from [`PipeOpTaskPreprocSimple`][mlr3pipelines::PipeOpTaskPreprocSimple],
@@ -75,14 +80,14 @@ PipeOpImputeLocf = R6::R6Class(
           if (length(idx_inf) > 0) {
             x_copy = x
             x_copy[idx_inf] <- NA
-            x_imputed = setnafill(x_copy, type = "locf")
+            x_imputed = nafill(x_copy, type = "locf")
             x[idx_inf] = x_imputed[idx_inf]
           }
           x
         }), .SDcols = numeric_cols]
       } else if (impute_on == "na") {
         dt[, (numeric_cols) := lapply(.SD, function(x) {
-          setnafill(x, type = "locf")
+          nafill(x, type = "locf")
         }), .SDcols = numeric_cols]
       }
 

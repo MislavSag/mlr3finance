@@ -55,11 +55,18 @@ PipeOpFilterRegrTarget = R6::R6Class(
   private = list(
     .train_task = function(task) {
       params = self$param_set$get_values(tags = "filter_target")
+      if (params$lower_percentile > params$upper_percentile) {
+        stop("lower_percentile must not exceed upper_percentile")
+      }
       # Extract full data of the task.
       data = task$data()
       # Compute the quantile thresholds for the target variable.
-      target_q = quantile(data[[task$target_names]],
-                          probs = c(params$lower_percentile, params$upper_percentile))
+      target_q = quantile(
+        data[[task$target_names]],
+        probs = c(params$lower_percentile, params$upper_percentile),
+        na.rm = TRUE,
+        names = FALSE
+      )
       # Create a logical index: TRUE for rows where target is at or below the lower threshold OR at or above the upper threshold.
       include = data[[task$target_names]] <= target_q[1] |
         data[[task$target_names]] >= target_q[2]
