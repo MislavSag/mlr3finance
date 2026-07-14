@@ -26,7 +26,7 @@ PipeOpDropNACol = R6::R6Class(
       ps = ps(
         cutoff = p_dbl(default = 0.05, lower = 0, upper = 1, tags = c("dropnacol_tag"))
       )
-      ps$values = list(cutoff = 0.2)
+      ps$values = list(cutoff = 0.05)
       super$initialize(id, param_set = ps, param_vals = param_vals)
     }
   ),
@@ -36,12 +36,16 @@ PipeOpDropNACol = R6::R6Class(
       pv = self$param_set$get_values(tags = "dropnacol_tag")
       features_names = task$feature_names
       data = task$data(cols = features_names)
-      keep = sapply(data, function(column) (sum(is.na(column))) / length(column) < pv$cutoff)
-      list(cnames = colnames(data)[keep])
+      drop = vapply(
+        data,
+        function(column) mean(is.na(column)) > pv$cutoff,
+        logical(1)
+      )
+      list(drop_cols = colnames(data)[drop])
     },
 
     .transform = function(task) {
-      task$select(self$state$cnames)
+      task$select(setdiff(task$feature_names, self$state$drop_cols))
     }
   )
 )

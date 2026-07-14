@@ -6,8 +6,9 @@
 \title{Winsorize Numeric Features}
 \description{
 This PipeOp performs winsorization on numeric features by capping values below the lower
-percentile and above the upper percentile. If a grouping variable is defined in the task
-(via the group role), the winsorization is applied separately within each group.
+percentile and above the upper percentile. Thresholds are fitted on the training data and
+reused unchanged during prediction. Task group roles are reserved for resampling and do not
+alter this transformation.
 }
 \section{Parameters}{
 

@@ -15,7 +15,7 @@
 #' Default is `FALSE`.
 #' * `var.` :: `numeric(1)`\cr
 #' A numeric value indicating the proportion of variance to explain.
-#' Default is `NULL`.
+#' Default is `0.95`.
 #'
 #' @export PipeOpPCAExplained
 PipeOpPCAExplained = R6::R6Class(
@@ -32,9 +32,9 @@ PipeOpPCAExplained = R6::R6Class(
       ps = ps(
         center = p_lgl(default = FALSE, tags = c("train", "pca")),
         scale. = p_lgl(default = FALSE, tags = c("train", "pca")),
-        var. = p_dbl(lower = 0, upper = 0.999, default = NULL, tags = c("train"), special_vals = list(NULL))
+        var. = p_dbl(lower = 0, upper = 1, default = 0.95, tags = "train")
       )
-      ps$values = list(center = FALSE, scale. = FALSE)
+      ps$values = list(center = FALSE, scale. = FALSE, var. = 0.95)
       super$initialize(
         id,
         param_set = ps,
@@ -46,16 +46,16 @@ PipeOpPCAExplained = R6::R6Class(
   private = list(
     .train_dt = function(dt, levels, target) {
       pv = self$param_set$values
-      pcr = mlr3misc::invoke(stats::prcomp,
-                             as.matrix(dt),
-                             .args = self$param_set$get_values(tags = "pca"))
-      cumulative_proportion <- cumsum(pcr$sdev^2) / sum(pcr$sdev^2)
-      n_components <- which(cumulative_proportion >= pv$var.)[1]
-      pcr <- prcomp(as.matrix(dt),
-                    center = pv$center,
-                    rank. = n_components)
-      self$state = pcr
-      self$state$x = NULL
+      pcr = stats::prcomp(
+        as.matrix(dt),
+        center = pv$center,
+        scale. = pv$scale.
+      )
+      cumulative_proportion = cumsum(pcr$sdev^2) / sum(pcr$sdev^2)
+      n_components = which(cumulative_proportion >= pv$var.)[1L]
+      scores = pcr$x[, seq_len(n_components), drop = FALSE]
+      pcr$x = NULL
+      self$state = list(model = pcr, n_components = n_components)
 
       # save scores
       # dir_name = "./pcr"
@@ -68,11 +68,12 @@ PipeOpPCAExplained = R6::R6Class(
       # saveRDS(pcr, file_name)
 
       # self$state$n_components = n_components
-      pcr$x
+      scores
     },
 
     .predict_dt = function(dt, levels) {
-      stats::predict(self$state, as.matrix(dt))
+      scores = stats::predict(self$state$model, as.matrix(dt))
+      scores[, seq_len(self$state$n_components), drop = FALSE]
     }
   )
 )

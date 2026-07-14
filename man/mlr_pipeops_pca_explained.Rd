@@ -20,7 +20,7 @@ Logical indicating whether the variables should be scaled.
 Default is \code{FALSE}.
 \item \code{var.} :: \code{numeric(1)}\cr
 A numeric value indicating the proportion of variance to explain.
-Default is \code{NULL}.
+Default is \code{0.95}.
 }
 }
 

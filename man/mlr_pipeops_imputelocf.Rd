@@ -3,16 +3,21 @@
 \name{mlr_pipeops_imputelocf}
 \alias{mlr_pipeops_imputelocf}
 \alias{PipeOpImputeLocf}
-\title{Impute NA and/or Inf Values via LOCF using setnafill}
+\title{Impute NA and/or Inf Values via LOCF}
 \description{
 This PipeOp imputes missing values in numeric features using last observation carried forward (LOCF)
-imputation via data.table's \code{setnafill()}. It can be configured to impute:
+imputation via data.table's \code{nafill()}. It can be configured to impute:
 \itemize{
 \item Only \code{NA} values (leaving infinite values untouched),
 \item Only infinite (\code{Inf} or \code{-Inf}) values (imputing only positions that are infinite),
 \item Both \code{NA} and infinite values.
 }
 For the \code{"inf"} option, only positions with infinite values are imputed (original \code{NA} values remain unchanged).
+
+This operator follows the current row order and does not group observations.
+It is therefore suitable only for a single already ordered time series. Do
+not use it on a pooled security panel because values can carry from one
+security into another.
 }
 \section{Parameters}{
 

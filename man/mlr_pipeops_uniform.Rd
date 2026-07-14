@@ -7,8 +7,9 @@
 \description{
 This PipeOp transforms numeric features by applying the empirical cumulative distribution
 function (ECDF) to each predictor. This maps the feature values to the [0, 1] interval.
-If a grouping variable is defined in the task (via the group role), uniformization is applied
-separately within each group.
+The ECDF is fitted on the training data and reused unchanged during
+prediction. Task group roles are reserved for resampling and do not alter
+this transformation.
 }
 \section{Parameters}{
 
